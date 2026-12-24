@@ -8,7 +8,8 @@ use gss_token_helper::app::{self, AppError};
 use gss_token_helper::gss;
 use gss_token_helper::input::{ServicePrincipalName, decode_hex};
 
-use clap::Parser;
+use clap::{CommandFactory, Parser};
+use clap_complete::Shell;
 use gss_token_helper::protocol;
 use std::io::{self, BufRead, Write};
 use std::process;
@@ -39,6 +40,10 @@ struct Cli {
     #[arg(short, long, value_name = "HEX")]
     channel_bindings: Option<String>,
 
+    /// Generate shell completions and exit.
+    #[arg(long, value_name = "SHELL")]
+    completions: Option<Shell>,
+
     /// Service principal name (e.g. HTTP/proxy.corp.example.com)
     spn: Option<String>,
 }
@@ -55,6 +60,11 @@ fn main() {
         println!("Version: {}", release_ver);
         println!("Git Commit: {}", git_commit.unwrap_or("unknown"));
         println!("Release Date: {}", release_date);
+        return;
+    }
+
+    if let Some(shell) = cli.completions {
+        clap_complete::generate(shell, &mut Cli::command(), "gss-token-helper", &mut io::stdout());
         return;
     }
 
